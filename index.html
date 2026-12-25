@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>WOLFNESIA MALL · 3D Specialty Shopping Center</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <canvas id="webgl-canvas"></canvas>
+
+    <!-- Loading Overlay -->
+    <div id="loading-screen" class="loading-screen">
+      <div class="loading-card">
+        <div class="loading-emblem">W</div>
+        <h1 class="loading-title">WOLFNESIA MALL</h1>
+        <p class="loading-sub">3D Specialty Shopping Center</p>
+        <div class="loading-bar-track">
+          <div id="loading-bar-fill" class="loading-bar-fill"></div>
+        </div>
+        <p id="loading-status" class="loading-status">Memuat aset 3D & pencahayaan senja...</p>
+      </div>
+    </div>
+
+    <!-- Transition Veil -->
+    <div id="transition-veil" class="transition-veil"></div>
+
+    <!-- Top HUD -->
+    <header class="hud-top">
+      <div class="hud-top-left">
+        <div class="brand-badge">
+          <span class="brand-dot"></span>
+          <div>
+            <div class="brand-title">WOLFNESIA MALL</div>
+            <div class="brand-sub">3D Specialty Shopping Center</div>
+          </div>
+        </div>
+        <button id="btn-exit-mall" class="btn-glass btn-exit hidden" type="button">
+          ← Keluar ke Gedung Mall
+        </button>
+      </div>
+
+      <!-- Interior Floor Switcher -->
+      <nav id="floor-switcher" class="floor-switcher hidden" aria-label="Pilih Lantai Mall">
+        <button class="floor-pill" data-floor="1" type="button">Lt. 1 · Fashion</button>
+        <button class="floor-pill active" data-floor="2" type="button">Lt. 2 · Home &amp; Living</button>
+        <button class="floor-pill" data-floor="3" type="button">Lt. 3 · Tech &amp; Gaming</button>
+        <button class="floor-pill" data-floor="4" type="button">Lt. 4 · Sky Lounge</button>
+      </nav>
+
+      <div class="hud-top-right">
+        <!-- Lighting Mode Switcher -->
+        <div class="lighting-switcher" role="group" aria-label="Mode Pencahayaan">
+          <button class="light-btn active" data-mode="dusk" type="button" title="Senja">Senja</button>
+          <button class="light-btn" data-mode="night" type="button" title="Malam">Malam</button>
+          <button class="light-btn" data-mode="day" type="button" title="Pagi">Pagi</button>
+        </div>
+
+        <!-- Live Rotating Compass -->
+        <div class="compass-widget" aria-label="Kompas Arah">
+          <div id="compass-ring" class="compass-ring">
+            <span class="c-dir c-n">N</span>
+            <span class="c-dir c-e">E</span>
+            <span class="c-dir c-s">S</span>
+            <span class="c-dir c-w">W</span>
+          </div>
+          <div class="compass-needle"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hover Tooltip (3D Raycast) -->
+    <div id="hover-tooltip" class="hover-tooltip hidden"></div>
+
+    <!-- Exterior Floor Info Card -->
+    <aside id="exterior-floor-card" class="floor-card">
+      <div class="floor-card-badge" id="fc-badge">LT. 2 · FLAGSHIP SHOWROOM</div>
+      <h2 class="floor-card-title" id="fc-title">Home &amp; Living Gallery</h2>
+      <p class="floor-card-desc" id="fc-desc">
+        Furnitur mewah, pencahayaan arsitektural, dan dekorasi eksklusif dari tenant kurasi terbaik.
+      </p>
+      <div class="floor-card-meta">
+        <div class="meta-item">
+          <span class="meta-label">Tenant Pilihan</span>
+          <span class="meta-value" id="fc-tenants">Montara Home · Chayang Living · Lumina</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Area Galeri</span>
+          <span class="meta-value" id="fc-area">3.400 m² · 18 Boutique</span>
+        </div>
+      </div>
+      <button id="btn-enter-floor" class="btn-gold" type="button">
+        Masuk Lantai →
+      </button>
+    </aside>
+
+    <!-- Exterior Floor Directory Bar -->
+    <div id="exterior-directory" class="bottom-bar exterior-directory">
+      <button class="dir-pill" data-floor="1" type="button">
+        <span class="dir-num">Lt. 1</span>
+        <span class="dir-name">Fashion &amp; Boutique</span>
+      </button>
+      <button class="dir-pill active" data-floor="2" type="button">
+        <span class="dir-num">Lt. 2</span>
+        <span class="dir-name">Home &amp; Living</span>
+      </button>
+      <button class="dir-pill" data-floor="3" type="button">
+        <span class="dir-num">Lt. 3</span>
+        <span class="dir-name">Tech &amp; Gaming</span>
+      </button>
+      <button class="dir-pill" data-floor="4" type="button">
+        <span class="dir-num">Lt. 4</span>
+        <span class="dir-name">Sky Lounge &amp; Café</span>
+      </button>
+    </div>
+
+    <!-- Interior Zone Quick-Jump Pills -->
+    <div id="interior-zones" class="bottom-bar interior-zones hidden">
+      <button class="zone-pill active" data-zone="atrium" type="button">Atrium Utama</button>
+      <button class="zone-pill" data-zone="lounge" type="button">Zona Sofa &amp; Lounge</button>
+      <button class="zone-pill" data-zone="dining" type="button">Zona Meja &amp; Bar</button>
+      <button class="zone-pill" data-zone="decor" type="button">Zona Lampu &amp; Dekor</button>
+      <button class="zone-pill" data-zone="balcony" type="button">Sky Balcony</button>
+    </div>
+
+    <!-- Interior Product Showcase Card (Kartu Produk Etalase) -->
+    <aside id="product-card" class="product-card hidden" aria-live="polite">
+      <div class="product-card-header">
+        <div>
+          <span id="pc-tenant" class="product-tenant">MONTARA HOME · LT. 2</span>
+          <h3 id="pc-name" class="product-name">Montara Signature Velvet Sofa</h3>
+        </div>
+        <button id="pc-close" class="pc-close" type="button" aria-label="Tutup">✕</button>
+      </div>
+      <div id="pc-price" class="product-price">Rp 28.500.000</div>
+      <p id="pc-desc" class="product-desc"></p>
+      <div id="pc-state" class="product-state-badge"></div>
+      <div class="product-actions">
+        <button id="pc-action-customize" class="btn-glass-gold" type="button">Ganti Warna Bahan</button>
+        <button id="pc-action-contact" class="btn-gold" type="button">Lihat Detail / Hubungi Tenant</button>
+      </div>
+    </aside>
+
+    <!-- Tenant Toast Notification -->
+    <div id="toast-msg" class="toast-msg hidden"></div>
+
+    <!-- Mobile Bottom-Left Golden Virtual Joystick -->
+    <div id="mobile-joystick" class="mobile-joystick hidden" aria-label="Joystick Navigasi">
+      <div class="joystick-base">
+        <div class="joystick-ring"></div>
+        <div id="joystick-knob" class="joystick-knob"></div>
+      </div>
+      <span class="joystick-label">GERAK</span>
+    </div>
+
+    <!-- Subtle Desktop Control Hint -->
+    <div id="controls-hint" class="controls-hint">
+      Geser untuk putar kamera · Klik lantai untuk detail
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer-credit">PT Wolfnesia Inovasi Nusantara</footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
